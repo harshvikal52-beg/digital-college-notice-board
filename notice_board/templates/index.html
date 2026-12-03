@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if urgent %}
+<div class="ticker">
+  <span class="ticker-label">&#128680; URGENT</span>
+  <div class="ticker-track"><div class="ticker-move">
+    {% for rep in range(2) %}{% for u in urgent %}
+      <a href="{{ url_for('notice', nid=u.id) }}">{{ u.title }}</a><i>&#9679;</i>
+    {% endfor %}{% endfor %}
+  </div></div>
+</div>
+{% endif %}
+
+<section class="hero">
+  <span class="pill">&#10024; Smart Digital Notice Board</span>
+  <h1>Every campus update,<br><span>in one place.</span></h1>
+  <p class="sub">Exams, events, placements, holidays and scholarships. Search, filter and get instant alerts.</p>
+
+  <form class="searchbar" method="get">
+    <span class="si">&#128269;</span>
+    <input name="q" value="{{ q }}" placeholder="Search notices by title or keyword...">
+    {% if cat %}<input type="hidden" name="category" value="{{ cat }}">{% endif %}
+    {% if dept %}<input type="hidden" name="dept" value="{{ dept }}">{% endif %}
+    <button class="btn">Search</button>
+  </form>
+
+  <div class="counters">
+    <div><b data-count="{{ stats.total }}">0</b><span>Active Notices</span></div>
+    <div><b data-count="{{ stats.urgent }}">0</b><span>Urgent Alerts</span></div>
+    <div><b data-count="{{ stats.cats }}">0</b><span>Categories</span></div>
+    <div><b data-count="{{ stats.subs }}">0</b><span>Subscribers</span></div>
+  </div>
+</section>
+
+<!-- category chips -->
+<div class="chips">
+  <a class="chip {{ 'on' if not cat }}" href="{{ url_for('index', q=q or None, dept=dept or None, unread=unread or None) }}">&#128204; All</a>
+  {% for c in cats %}
+    <a class="chip {{ 'on' if cat|string == c.id|string }}"
+       href="{{ url_for('index', category=c.id, q=q or None, dept=dept or None, unread=unread or None) }}">{{ c.name|cat_icon }} {{ c.name }}</a>
+  {% endfor %}
+</div>
+
+<!-- department chips -->
+<div class="chips dept-chips">
+  <span class="chips-label">&#127979; Department:</span>
+  <a class="chip sm {{ 'on' if not dept }}" href="{{ url_for('index', category=cat or None, q=q or None, unread=unread or None) }}">All</a>
+  {% for d in DEPARTMENTS if d != 'All' %}
+    <a class="chip sm {{ 'on' if dept == d }}"
+       href="{{ url_for('index', dept=d, category=cat or None, q=q or None, unread=unread or None) }}">{{ d }}</a>
+  {% endfor %}
+  {% if is_student %}
+    <a class="chip sm {{ 'on' if unread }}"
+       href="{{ url_for('index', unread=(None if unread else 1), category=cat or None, dept=dept or None, q=q or None) }}">&#9679; Unread only</a>
+  {% endif %}
+</div>
+
+<div class="section-head">
+  <h2>{% if q %}Results for &ldquo;{{ q }}&rdquo;{% else %}Latest Notices{% endif %}</h2>
+  <span class="count">{{ notices|length }} found</span>
+</div>
+
+<div class="grid">
+  {% for n in notices %}
+  <article class="card reveal {{ n.priority }}">
+    <a class="banner {{ n.priority }}" href="{{ url_for('notice', nid=n.id) }}">
+      {% if n.media_type == 'image' %}
+        <img src="{{ url_for('static', filename=n.media_path) }}" alt="">
+      {% else %}
+        <span class="emoji">{{ (n.category or 'General')|cat_icon }}</span>
+      {% endif %}
+      <span class="badges">
+        {% if is_student and n.id not in read_ids %}<em class="b unread">&#9679; Unread</em>{% endif %}
+        {% if n.created_at|is_new %}<em class="b new">NEW</em>{% endif %}
+        {% if n.priority != 'normal' %}<em class="b {{ n.priority }}">{{ n.priority|upper }}</em>{% endif %}
+        {% if n.is_pinned %}<em class="b pin">&#128204;</em>{% endif %}
+        {% if n.media_type == 'video' %}<em class="b media">&#9654; Video</em>{% endif %}
+        {% if n.media_type == 'pdf' %}<em class="b media">&#128196; PDF</em>{% endif %}
+      </span>
+    </a>
+    <div class="card-body">
+      <div class="tags">
+        <span class="tag">{{ (n.category or 'General')|cat_icon }} {{ n.category or 'General' }}</span>
+        {% if n.department and n.department != 'All' %}<span class="tag dept">{{ n.department }}</span>{% endif %}
+        {% if is_student and n.id in read_ids %}<span class="tag ok">&#10003; Read</span>{% endif %}
+      </div>
+      <h3><a href="{{ url_for('notice', nid=n.id) }}">{{ n.title }}</a></h3>
+      <p>{{ n.body[:120] }}{{ '...' if n.body|length > 120 }}</p>
+      <div class="meta">
+        <span class="avatar">{{ (n.author or 'A')[0]|upper }}</span>
+        <span>{{ n.author }}</span>
+        <span class="dot">&middot;</span>
+        <span>{{ n.created_at|ago }}</span>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty"><div>&#128237;</div><h3>No notices found</h3><p>Try another keyword, category or department.</p></div>
+  {% endfor %}
+</div>
+
+{% if gallery %}
+<div class="section-head"><h2>&#128247; Campus Gallery</h2><span class="count">click to enlarge</span></div>
+<div class="gallery reveal">
+  {% for g in gallery %}
+    <figure>
+      <img src="{{ url_for('static', filename=g.path) }}" alt="" data-lightbox data-caption="{{ g.title }}" data-link="{{ url_for('notice', nid=g.nid) }}">
+      <figcaption>{{ g.title }}</figcaption>
+    </figure>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="subscribe reveal" id="subscribe">
+  <div>
+    <h3>&#128276; Never miss an update</h3>
+    <p>Get urgent notices straight to your inbox and your browser.</p>
+  </div>
+  <form method="post" action="{{ url_for('subscribe') }}">
+    <input type="email" name="email" placeholder="your@email.com" required>
+    <button class="btn">Subscribe</button>
+    <button type="button" class="btn ghost" id="enable-push">Enable browser alerts</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+  <div><h1>Faculty Dashboard</h1><small>Welcome, {{ session.name }} &#128075;</small></div>
+  <div class="row-btns">
+    <a class="btn" href="{{ url_for('notice_new') }}">+ New Notice</a>
+    {% if session.role == 'admin' %}<a class="btn ghost" href="{{ url_for('faculty_new') }}">+ Faculty</a>{% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat s1"><i>&#128203;</i><b data-count="{{ stats.total }}">0</b><span>Total Notices</span></div>
+  <div class="stat s2"><i>&#128680;</i><b data-count="{{ stats.urgent }}">0</b><span>Urgent</span></div>
+  <div class="stat s3"><i>&#8987;</i><b data-count="{{ stats.expired }}">0</b><span>Expired</span></div>
+  <div class="stat s4"><i>&#128231;</i><b data-count="{{ stats.subs }}">0</b><span>Subscribers</span></div>
+  <div class="stat s5"><i>&#127891;</i><b data-count="{{ stats.students }}">0</b><span>Students</span></div>
+</div>
+
+<div class="charts">
+  <div class="panel-box">
+    <h3>&#128202; Notices by category</h3>
+    {% for c in by_cat %}
+      <div class="bar-row">
+        <span class="bar-name">{{ c.name|cat_icon }} {{ c.name }}</span>
+        <div class="bar"><div class="bar-fill" style="width: {{ c.pct }}%"></div></div>
+        <b>{{ c.cnt }}</b>
+      </div>
+    {% else %}<p class="muted">No data yet.</p>{% endfor %}
+  </div>
+
+  <div class="panel-box">
+    <h3>&#127919; Priority split</h3>
+    <div class="donut-wrap">
+      <div class="donut" style="background: {{ donut }}"><span>{{ stats.total }}</span></div>
+      <ul class="legend">
+        <li><i style="background:#6366f1"></i> Normal <b>{{ counts.normal }}</b></li>
+        <li><i style="background:#f59e0b"></i> Important <b>{{ counts.important }}</b></li>
+        <li><i style="background:#ef4444"></i> Urgent <b>{{ counts.urgent }}</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel-box">
+    <h3>&#128065; Most read by students</h3>
+    {% for n in top_read %}
+      <div class="top-row"><a href="{{ url_for('notice', nid=n.id) }}">{{ n.title }}</a><b>{{ n.read_count }}</b></div>
+    {% else %}<p class="muted">No notices yet.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="panel-box">
+  <div class="row">
+    <h3>All Notices</h3>
+    <input id="tfilter" class="tfilter" placeholder="&#128269; Filter table...">
+  </div>
+  <div class="table-wrap">
+  <table class="table" id="ntable">
+    <tr><th>Title</th><th>Category</th><th>Dept</th><th>Priority</th><th>Status</th><th>Reads</th><th>Expires</th><th>Actions</th></tr>
+    {% for n in notices %}
+    <tr>
+      <td><a href="{{ url_for('notice', nid=n.id) }}">{{ n.title }}</a>{% if n.is_pinned %} &#128204;{% endif %}</td>
+      <td>{{ (n.category or 'General')|cat_icon }} {{ n.category }}</td>
+      <td>{{ n.department or 'All' }}</td>
+      <td><span class="tag p-{{ n.priority }}">{{ n.priority }}</span></td>
+      <td>{% if n.expires_on and n.expires_on < today %}<span class="tag p-urgent">Expired</span>{% else %}<span class="tag ok">Active</span>{% endif %}</td>
+      <td>{{ n.read_count }}</td>
+      <td>{{ n.expires_on or '-' }}</td>
+      <td class="acts">
+        <a class="btn small ghost" href="{{ url_for('notice_edit', nid=n.id) }}">Edit</a>
+        <form class="inline" method="post" action="{{ url_for('notice_delete', nid=n.id) }}"
+              onsubmit="return confirm('Delete this notice?')">
+          <button class="btn small danger">Delete</button></form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="empty-row">No notices yet. Click "+ New Notice" to create one.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

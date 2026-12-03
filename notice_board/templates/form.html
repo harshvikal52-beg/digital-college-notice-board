@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if n else 'New' }} Notice{% endblock %}
+{% block content %}
+<form class="panel" method="post" enctype="multipart/form-data">
+  <h2>{{ 'Edit' if n else 'Create' }} Notice</h2>
+  <label>Title<input name="title" value="{{ n.title if n }}" required></label>
+  <label>Message<textarea name="body" rows="6" required>{{ n.body if n }}</textarea></label>
+
+  <div class="two">
+    <label>Category
+      <div class="cat-row">
+        <select name="category_id" id="cat-select">
+          {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if n and n.category_id == c.id }}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <button type="button" class="btn small ghost" id="add-cat">+ Add</button>
+      </div>
+    </label>
+    <label>Department
+      <select name="department">
+        {% for d in DEPARTMENTS %}<option value="{{ d }}" {{ 'selected' if n and n.department == d }}>{{ 'All departments' if d == 'All' else d }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="two">
+    <label>Priority
+      <select name="priority">
+        {% for p in ['normal','important','urgent'] %}<option value="{{ p }}" {{ 'selected' if n and n.priority == p }}>{{ p|capitalize }}</option>{% endfor %}
+      </select></label>
+    <label>Expiry date<input type="date" name="expires_on" value="{{ n.expires_on if n and n.expires_on }}"></label>
+  </div>
+
+  <label>Images / Videos / PDFs (you can select many files)
+    <input type="file" name="media" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.pdf"></label>
+
+  {% if media %}
+  <div class="media-list">
+    <small>Current files:</small>
+    {% for m in media %}
+      <div class="media-item">
+        {% if m.type == 'image' %}<img src="{{ url_for('static', filename=m.path) }}" alt="">
+        {% else %}<span class="ico">{{ '🎬' if m.type == 'video' else '📄' }}</span>{% endif %}
+        <span class="fname">{{ m.path.split('_', 1)[-1] }}</span>
+        <button class="btn small danger" form="del-{{ m.id }}" onclick="return confirm('Remove this file?')">Remove</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <label class="check"><input type="checkbox" name="is_pinned" {{ 'checked' if n and n.is_pinned }}> &#128204; Pin to top</label>
+  <label class="check"><input type="checkbox" name="send_alert"> &#128276; Send email alert to subscribers (urgent notices always send)</label>
+  <div><button class="btn">Save Notice</button>
+  <a class="btn ghost" href="{{ url_for('dashboard') }}">Cancel</a></div>
+</form>
+
+{# separate hidden forms for the Remove buttons (forms cannot be nested) #}
+{% for m in media %}
+  <form id="del-{{ m.id }}" method="post" action="{{ url_for('media_delete', mid=m.id) }}"></form>
+{% endfor %}
+{% endblock %}

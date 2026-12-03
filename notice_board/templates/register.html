@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Student Sign up{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-side">
+    <h2>Join as a<br>Student &#127891;</h2>
+    <p>Free account. Takes 20 seconds.</p>
+    <ul>
+      <li>&#9989; See which notices are still unread</li>
+      <li>&#127979; Filter notices by your department</li>
+      <li>&#128231; Optional email alerts for urgent notices</li>
+    </ul>
+  </div>
+  <form class="login-form" method="post">
+    <h2>Student Sign up</h2>
+    <label>Full name<input name="name" placeholder="Your name" required autofocus></label>
+    <label>Email<input type="email" name="email" placeholder="you@college.edu" required></label>
+    <label>Password<input type="password" name="password" minlength="6" placeholder="At least 6 characters" required></label>
+    <label>Department
+      <select name="department">
+        {% for d in DEPARTMENTS if d != 'All' %}<option>{{ d }}</option>{% endfor %}
+      </select></label>
+    <label class="check"><input type="checkbox" name="alerts" checked> Email me urgent alerts</label>
+    <button class="btn block">Create account &rarr;</button>
+    <a class="back" href="{{ url_for('login') }}">Already have an account? Login</a>
+  </form>
+</div>
+{% endblock %}

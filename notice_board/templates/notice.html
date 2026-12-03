@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ n.title }}{% endblock %}
+{% block content %}
+{% set imgs = media|selectattr('type','equalto','image')|list %}
+{% set vids = media|selectattr('type','equalto','video')|list %}
+{% set pdfs = media|selectattr('type','equalto','pdf')|list %}
+<article class="detail {{ n.priority }}">
+  <div class="detail-head {{ n.priority }}">
+    <div class="tags">
+      <span class="tag">{{ (n.category or 'General')|cat_icon }} {{ n.category or 'General' }}</span>
+      {% if n.department and n.department != 'All' %}<span class="tag dept">{{ n.department }}</span>{% endif %}
+      {% if n.priority != 'normal' %}<span class="tag p-{{ n.priority }}">{{ n.priority|upper }}</span>{% endif %}
+      {% if n.is_pinned %}<span class="tag pin">&#128204; Pinned</span>{% endif %}
+      {% if n.created_at|is_new %}<span class="tag new">NEW</span>{% endif %}
+      {% if is_student %}<span class="tag ok">&#10003; Marked as read</span>{% endif %}
+    </div>
+    <h1>{{ n.title }}</h1>
+    <div class="meta">
+      <span class="avatar">{{ (n.author or 'A')[0]|upper }}</span>
+      <span>{{ n.author }}</span><span class="dot">&middot;</span>
+      <span>{{ n.created_at[:16] }} ({{ n.created_at|ago }})</span>
+      {% if n.expires_on %}<span class="dot">&middot;</span><span>&#9203; Valid till {{ n.expires_on }}</span>{% endif %}
+      {% if is_staff %}<span class="dot">&middot;</span><span>&#128065; {{ n.read_count }} student reads</span>{% endif %}
+    </div>
+  </div>
+
+  {% if imgs %}
+  <div class="carousel" id="carousel">
+    <div class="slides">
+      {% for m in imgs %}
+        <img class="slide {{ 'active' if loop.first }}" src="{{ url_for('static', filename=m.path) }}" alt="" data-lightbox data-caption="{{ n.title }}">
+      {% endfor %}
+    </div>
+    {% if imgs|length > 1 %}
+      <button class="c-btn c-prev" type="button">&#8249;</button>
+      <button class="c-btn c-next" type="button">&#8250;</button>
+      <div class="dots">{% for m in imgs %}<span class="dot-i {{ 'active' if loop.first }}"></span>{% endfor %}</div>
+      <span class="c-count"><b id="c-now">1</b> / {{ imgs|length }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% for m in vids %}<video class="media" controls src="{{ url_for('static', filename=m.path) }}"></video>{% endfor %}
+  {% for m in pdfs %}
+    <iframe class="media pdf" src="{{ url_for('static', filename=m.path) }}"></iframe>
+    <a class="btn ghost small dl" href="{{ url_for('static', filename=m.path) }}" download>&#11015; Download PDF</a>
+  {% endfor %}
+
+  <p class="body">{{ n.body }}</p>
+
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('index') }}">&larr; Back</a>
+    <button class="btn ghost" onclick="window.print()">&#128424; Print</button>
+    <button class="btn ghost" id="copy-link">&#128279; Copy link</button>
+    <a class="btn wa" target="_blank" id="wa-share" href="#">WhatsApp</a>
+  </div>
+</article>
+
+{% if related %}
+<div class="section-head"><h2>More in {{ n.category }}</h2></div>
+<div class="grid">
+  {% for r in related %}
+  <article class="card {{ r.priority }}">
+    <a class="banner small {{ r.priority }}" href="{{ url_for('notice', nid=r.id) }}">
+      {% if r.media_type == 'image' %}<img src="{{ url_for('static', filename=r.media_path) }}" alt="">
+      {% else %}<span class="emoji">{{ (r.category or 'General')|cat_icon }}</span>{% endif %}
+    </a>
+    <div class="card-body"><h3><a href="{{ url_for('notice', nid=r.id) }}">{{ r.title }}</a></h3>
+      <div class="meta"><span>{{ r.created_at|ago }}</span></div></div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

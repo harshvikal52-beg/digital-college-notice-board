@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Digital Notice Board{% endblock %}</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="bg-blobs"><span></span><span></span><span></span></div>
+
+<header class="nav">
+  <a class="brand" href="{{ url_for('index') }}"><i class="logo">&#127979;</i><b>College <em>Notice</em> Board</b></a>
+  <nav>
+    <a href="{{ url_for('index') }}">Notices</a>
+    {% if session.user_id %}
+      {% if is_staff %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %}
+      <a class="btn small" href="{{ url_for('logout') }}">Logout ({{ session.name }})</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+      <a class="btn small" href="{{ url_for('register') }}">Student Sign up</a>
+    {% endif %}
+    <button class="icon-btn" id="theme-toggle" title="Switch theme">&#127769;</button>
+  </nav>
+</header>
+
+<main class="container">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div><h4>&#127979; College Notice Board</h4>
+      <p>One place for every announcement: exams, events, placements and more. Never miss an update again.</p></div>
+    <div><h4>Quick Links</h4>
+      <a href="{{ url_for('index') }}">All Notices</a>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}">Student Sign up</a>
+      <a href="{{ url_for('index') }}#subscribe">Get Alerts</a></div>
+    <div><h4>Stay Informed</h4>
+      <p>&#128276; Browser alerts<br>&#9993;&#65039; Email notifications<br>&#128241; Mobile friendly</p></div>
+  </div>
+  <div class="copy">&copy; 2026 Digital College Notice Board &middot; Built with Flask + SQLite</div>
+</footer>
+
+<button id="to-top" title="Back to top">&uarr;</button>
+<div id="toasts"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

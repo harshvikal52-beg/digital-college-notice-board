@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-side">
+    <h2>Welcome back &#128075;</h2>
+    <p>Faculty and students can log in here.</p>
+    <ul>
+      <li>&#128226; Faculty: post notices with images, video and PDF</li>
+      <li>&#128680; Faculty: send urgent alerts instantly</li>
+      <li>&#9989; Students: track which notices you have read</li>
+      <li>&#127979; Students: see notices for your department</li>
+    </ul>
+  </div>
+  <form class="login-form" method="post">
+    <h2>Login</h2>
+    <label>Email<input type="email" name="email" placeholder="you@college.edu" required autofocus></label>
+    <label>Password<input type="password" name="password" placeholder="Your password" required></label>
+    <button class="btn block">Login &rarr;</button>
+    <a class="back" href="{{ url_for('register') }}">New student? Create an account</a>
+    <a class="back" href="{{ url_for('index') }}">&larr; Back to notices</a>
+  </form>
+</div>
+{% endblock %}
